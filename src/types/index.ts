@@ -1,0 +1,12 @@
+export type Role = 'customer' | 'seller' | 'admin' | 'hub_staff';
+export type Point = { lat: number; lng: number };
+export type Place = { mapReference?: boolean; id: string; name: string; name_ta: string | null; category: string; summary: string | null; visitor_notes: string | null; address: string | null; distance_note: string | null; lat: number | null; lng: number | null; timings: unknown; ticket: unknown; images: string[]; source: string | null; published: boolean; updated_at: string; visitor_notes_verified?: boolean; owner_updated_at?: string };
+export type Seller = { id: string; slug: string; owner_id: string | null; business_name: string; seller_type: string | null; address: string | null; place_id: string | null; lat: number | null; lng: number | null; gi_record_id: number | null; gi_authorized_user_no: string | null; status: 'pending' | 'verified' | 'rejected' | 'suspended'; public_contact: string | null; updated_at: string };
+export type GIRecord = { id: number; name: string; application_no: number; status: string; certificate_no: number; valid_upto: string; source_url: string | null };
+export type CatalogItem = { id: string; name: string; name_ta: string | null; category: string | null; gi_record_id: number | null; hubs: string[]; notes: string | null; price_min: number | null; price_max: number | null; verified: boolean; source: string | null };
+export type Product = { id: string; seller_id: string; name: string; name_ta: string | null; description: string | null; category: string | null; gi_record_id: number | null; price: number | null; price_min: number | null; price_max: number | null; unit: string | null; stock: number; images: string[]; active: boolean; price_updated_at: string };
+export type Rate = { mode: string; base_fare: number; per_km: number };
+export type Stop = { place: Place; minutes: number };
+export type Leg = { manual?: boolean; km: number; minutes: number | null; coordinates: [number, number][]; approximate: boolean };
+export type Trip = { travelMinutes?: Record<string,number>; startPoint?: {name:string;lat:number|null;lng:number|null}; finalPoint?: {name:string;lat:number|null;lng:number|null}; stops: Stop[]; startId: string; finalId: string; date: string; departure: string; arriveBy: string };
+export function hasCoordinates<T extends { lat: number | null; lng: number | null }>(p: T): p is T & Point { return typeof p.lat === 'number' && typeof p.lng === 'number' && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180; }

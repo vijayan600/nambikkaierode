@@ -1,0 +1,4 @@
+import { useTranslation } from 'react-i18next';
+import { useItinerary } from '../../hooks/useItinerary';
+import type {Place} from '../../types';
+export default function LocationInput({kind,places}:{kind:'start'|'final';places:Place[]}){const {t}=useTranslation(),{trip,setTrip}=useItinerary(),key=kind==='start'?'startId':'finalId';return <label>{t(kind==='start'?'Starting location':'Final destination')}<select value={trip[key]} onChange={e=>setTrip({...trip,[key]:e.target.value})}><option value="">{t(kind==='start'?'Start at first stop':'Finish at last stop')}</option>{places.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>;}

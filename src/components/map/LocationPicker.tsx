@@ -1,0 +1,6 @@
+import { useEffect,useState } from 'react';
+import { Marker,Popup,useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
+import { useItinerary } from '../../hooks/useItinerary';
+import { hasCoordinates } from '../../types';
+export default function LocationPicker(){const {trip,setTrip}=useItinerary(),[kind,setKind]=useState<'start'|'final'|null>(null);const map=useMapEvents({click:e=>{if(kind){setTrip({...trip,[kind==='start'?'startPoint':'finalPoint']:{lat:e.latlng.lat,lng:e.latlng.lng,name:trip[kind==='start'?'startPoint':'finalPoint']?.name||'Selected map point'}});setKind(null);}}});useEffect(()=>{const pick=(event:Event)=>setKind((event as CustomEvent).detail);window.addEventListener('nambikkai-pick-location',pick);return()=>window.removeEventListener('nambikkai-pick-location',pick);},[]);useEffect(()=>{map.getContainer().style.cursor=kind?'crosshair':'';return()=>{map.getContainer().style.cursor='';};},[kind,map]);return <>{(['start','final'] as const).map(k=>{const p=trip[k==='start'?'startPoint':'finalPoint'];return trip[k==='start'?'startId':'finalId']==='__custom'&&p&&hasCoordinates(p)?<Marker key={k} position={[p.lat,p.lng]} icon={L.divIcon({className:'map-pin-wrap',html:'<span class="map-pin" style="background:#b78742">'+(k==='start'?'A':'B')+'</span>',iconSize:[32,40],iconAnchor:[16,38]})}><Popup>{p.name}</Popup></Marker>:null;})}</>;}

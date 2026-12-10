@@ -1,0 +1,6 @@
+import { serve,body } from '../_shared/cors.ts';
+import { rpc,limit,hmac,env,equal } from '../_shared/admin.ts';
+serve(async(req)=>{await limit(req,'edit',30);const b=await body(req);if(typeof b.token!=='string')throw new Error('Edit token required');const [payload,signature,...rest]=b.token.split('.');if(rest.length||!signature||!equal(await hmac(payload,env('PIN_SIGNING_SECRET')),signature))throw new Error('Invalid edit token');const claims=JSON.parse(atob(payload));if(!Number.isFinite(claims.exp)||claims.exp<Date.now()/1000||claims.kind!==b.subject_type||claims.id!==b.subject_id)throw new Error('Edit session expired');
+if(b.changes?.images&&(!Array.isArray(b.changes.images)||b.changes.images.some((x:unknown)=>typeof x!=='string'||!/^https:\/\//.test(x))))throw new Error('Use HTTPS photo URLs');
+if(b.action==='product'){if(claims.kind!=='seller')throw new Error('Shop token required');const c=b.changes;if(!c||typeof c.name!=='string'||!c.name.trim()||!Number.isFinite(c.price)||c.price<=0||!Number.isInteger(c.stock)||c.stock<0||!Array.isArray(c.images))throw new Error('Invalid product');return {id:await rpc('owner_save_product',{subject:claims.id,version:claims.version,product_id:b.product_id||null,changes:c})};}
+await rpc('update_owner_page',{kind:claims.kind,subject:claims.id,version:claims.version,changes:b.changes});return {ok:true};});

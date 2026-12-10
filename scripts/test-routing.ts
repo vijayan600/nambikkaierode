@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { routeLeg,fallbackKm } from '../src/lib/osrm';
+import { estimateCost,clockTime } from '../src/lib/cost';
+assert.equal(estimateCost(10,{mode:'auto',base_fare:30,per_km:15}),180);
+assert.equal(estimateCost(10),null);assert.equal(estimateCost(-1,{mode:'car',base_fare:1,per_km:1}),null);
+assert.equal(clockTime(1500),'01:00 (+1d)');
+const a={lat:11,lng:77},b={lat:11.1,lng:77.1};assert.ok(fallbackKm(a,b)>0);
+const original=globalThis.fetch;globalThis.fetch=async()=>{throw new Error('offline');};
+const fallback=await routeLeg(a,b);assert.equal(fallback.approximate,true);assert.equal(fallback.minutes,null);
+const signal=AbortSignal.abort();await assert.rejects(()=>routeLeg(a,b,signal));
+globalThis.fetch=original;console.log('7 route, cost and failure checks passed.');

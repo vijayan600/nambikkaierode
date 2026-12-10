@@ -1,0 +1,7 @@
+import { t as tr } from 'i18next';
+import { Link } from 'react-router-dom';
+import { useProducts } from '../hooks/usePlaces';
+import { useCart } from '../hooks/useCart';
+import { Page, Status } from '../components/ui';
+import { money } from '../lib/cost';
+export default function Cart() { const { items, setItems } = useCart(), q = useProducts(); const total = items.reduce((sum, i) => sum + (q.data?.find(p => p.id === i.product_id)?.price || 0) * i.qty, 0); return <Page title={tr("Your basket")}><Status loading={q.isPending} error={q.error}/>{!items.length ? <p>{tr("Your basket is empty.")}<Link to="/products">{tr("Explore local products")}</Link></p> : <><div className="list">{items.map(i => { const p = q.data?.find(p => p.id === i.product_id); return <article className="list-row" key={i.product_id}><div><h3>{p?.name || 'Unavailable product'}</h3><span>{money(p?.price)}</span></div><label>{tr("Quantity")}<input type="number" min="1" max={p?.stock || 99} value={i.qty} onChange={e => setItems(items.map(x => x.product_id === i.product_id ? { ...x, qty: Math.max(1, Math.min(p?.stock || 99, Number(e.target.value))) } : x))}/></label><button className="secondary" onClick={() => setItems(items.filter(x => x.product_id !== i.product_id))}>{tr("Remove")}</button></article>; })}</div><h2>{tr("Product subtotal:")}{money(total)}</h2><p>{tr("Handling and shipping are calculated on the server at checkout.")}</p><Link className="button" to="/checkout">{tr("Continue to checkout")}</Link></>}</Page>; }

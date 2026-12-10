@@ -1,0 +1,14 @@
+project_id = "nambikkai"
+# Each function validates its own user JWT, signed owner token or webhook HMAC.
+[functions.create-order]
+verify_jwt = false
+[functions.verify-payment]
+verify_jwt = false
+[functions.razorpay-webhook]
+verify_jwt = false
+[functions.verify-place-pin]
+verify_jwt = false
+[functions.update-place]
+verify_jwt = false
+[functions.assistant-chat]
+verify_jwt = false
