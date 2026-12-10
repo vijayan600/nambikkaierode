@@ -1,3 +1,8 @@
+# Vehicle options update
+Every leg now offers Auto (default), Bus and Bike taxi. Selecting a vehicle recalculates later arrivals. Each leg retains separate editable travel estimates in the local draft. Existing travel estimates migrate to Auto.
+Auto uses a road-driving estimate when available. Bus and bike-taxi timings require supplied estimates; these are not live schedules or availability. Example 20/30/10 values are not hard-coded across all trips.
+No SQL migration is required. Vehicle preferences persist on this device; cloud share pages do not yet display them.
+
 # Updated: illustrated Erode map
 The live Leaflet tile map has been replaced on /plan by a bundled SVG district illustration with eight large clickable landmarks from your supplied SQL. It has grey land, white illustrative streets, green areas, a blue illustrative river and coloured pins, following your reference.
 
