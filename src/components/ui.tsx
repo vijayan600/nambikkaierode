@@ -18,11 +18,12 @@ export function Status({ loading, error, empty }: {
         return <div className="notice">{t('Not available yet')}</div>;
     return null;
 }
-export function Page({ title, intro, children }: {
+export function Page({ title, intro, children, className = '' }: {
     title: string;
+    className?: string;
     intro?: string;
     children: ReactNode;
-}) { const { t } = useTranslation(); return <main className="page"><div className="page-heading"><span className="eyebrow">NAMBIKKAI · ERODE</span><h1>{t(title)}</h1>{intro && <p>{t(intro)}</p>}</div>{children}</main>; }
+}) { const { t } = useTranslation(); return <main className={'page '+className}><div className="page-heading"><span className="eyebrow">NAMBIKKAI · ERODE</span><h1>{t(title)}</h1>{intro && <p>{t(intro)}</p>}</div>{children}</main>; }
 export function Photo({ src, alt }: {
     src?: string;
     alt: string;
@@ -30,4 +31,4 @@ export function Photo({ src, alt }: {
 export const errorText = (e: unknown) => e instanceof Error ? e.message : String((e as {
     message?: string;
 })?.message || 'Something went wrong. Please retry.');
-export const safeUrl = (url?: string | null) => url && /^https?:\/\//i.test(url) ? url : undefined;
+export const safeUrl = (url?: string | null) => url && (/^https?:\/\//i.test(url) || /^\/demo-shops\/[a-z0-9-]+\.svg$/.test(url)) ? url : undefined;

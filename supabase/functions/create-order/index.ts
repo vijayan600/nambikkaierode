@@ -8,6 +8,11 @@ if(!Array.isArray(b.items)||b.items.length<1||b.items.length>30||b.items.some((x
 const shipping=Number(env('SHIPPING_FEE_INR')),handling=Number(env('HANDLING_FEE_INR'));
 if(!Number.isFinite(shipping)||shipping<0||!Number.isFinite(handling)||handling<0)throw new Error('Hub fee configuration is invalid');
 const key=env('RAZORPAY_KEY_ID'),mode=Deno.env.get('RAZORPAY_MODE')||'test';if(!['test','live'].includes(mode)||!key.startsWith('rzp_'+mode+'_'))throw new Error('Razorpay key does not match RAZORPAY_MODE');env('RAZORPAY_KEY_SECRET');
+if(mode==='live'){
+ const {data:products,error}=await admin().from('products').select('id,sellers!inner(is_demo)').in('id',b.items.map((x:{product_id:string})=>x.product_id));
+ if(error)throw new Error('Could not check product availability');
+ if(products?.some((p:any)=>Array.isArray(p.sellers)?p.sellers.some((s:any)=>s.is_demo):p.sellers?.is_demo))throw new Error('Demo products support test checkout only. Remove demo items before a real payment.');
+}
 const quote=await rpc<{id:string;amount:number;subtotal:number;shipping:number;handling:number}>('prepare_order',{uid:u.id,cart:b.items,address,shipping,handling});
 let providerOrder;
 try{providerOrder=await razor('orders',{amount:quote.amount,currency:'INR',receipt:quote.id,notes:{nambikkai_order_id:quote.id}});}catch(e){await rpc('release_unissued_order',{oid:quote.id});throw e;}

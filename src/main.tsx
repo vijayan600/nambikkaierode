@@ -4,6 +4,7 @@ import App from './app/App';
 import './index.css';
 import './static-map.css';
 import './experience.css';
+import './interface.css';
 
 const rootElement = document.getElementById('root');
 

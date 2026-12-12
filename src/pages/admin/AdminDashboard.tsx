@@ -1,3 +1,4 @@
+import AccountApprovals from './AccountApprovals';
 import { t as tr } from 'i18next';
 import EditHistory from './EditHistory';
 import { useState } from 'react';
@@ -13,7 +14,7 @@ export default function AdminDashboard() {
         category: string;
         message: string;
         status: string;
-    }>('reports'), client = useQueryClient(), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [tab, setTab] = useState('places');
+    }>('reports'), client = useQueryClient(), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [tab, setTab] = useState('accounts');
     async function run(work: () => PromiseLike<{
         error: unknown;
     }>) { setBusy(true); try {
@@ -29,7 +30,7 @@ export default function AdminDashboard() {
     finally {
         setBusy(false);
     } }
-    return <Page title={tr("Admin workspace")}><div className="button-row"><Link className="button secondary" to="/admin/qr">{tr("QR codes & PINs")}</Link><Link className="button secondary" to="/admin/content">Place stories, shops & reviews</Link><Link to="/hub">{tr("Hub fulfilment")}</Link></div><div className="filters">{['places', 'sellers', 'rates', 'reports', 'history'].map(x => <button className={tab === x ? 'selected' : ''} key={x} onClick={() => setTab(x)}>{x}</button>)}</div>{message && <p className="notice" role="status">{message}</p>}{tab === 'history' && <EditHistory />}{tab === 'places' && <><Status loading={places.isPending} error={places.error}/>{places.data?.map(p => <form className="card catalog-card" key={p.id} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), lat = String(f.get('lat')) === '' ? null : Number(f.get('lat')), lng = String(f.get('lng')) === '' ? null : Number(f.get('lng')), published = f.get('published') === 'on'; let timings: unknown, ticket: unknown; try {
+    return <Page className="admin-page" title={tr("Admin workspace")}><div className="button-row"><Link className="button secondary" to="/admin/qr">{tr("QR codes & PINs")}</Link><Link className="button secondary" to="/admin/content">Place stories, shops & reviews</Link><Link to="/hub">{tr("Hub fulfilment")}</Link></div><div className="filters">{['accounts', 'places', 'sellers', 'rates', 'reports', 'history'].map(x => <button className={tab === x ? 'selected' : ''} key={x} onClick={() => setTab(x)}>{x}</button>)}</div>{message && <p className="notice" role="status">{message}</p>}{tab === 'accounts' && <AccountApprovals />}{tab === 'history' && <EditHistory />}{tab === 'places' && <><Status loading={places.isPending} error={places.error}/>{places.data?.map(p => <form className="card catalog-card" key={p.id} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), lat = String(f.get('lat')) === '' ? null : Number(f.get('lat')), lng = String(f.get('lng')) === '' ? null : Number(f.get('lng')), published = f.get('published') === 'on'; let timings: unknown, ticket: unknown; try {
         timings = JSON.parse(String(f.get('timings')) || 'null');
         ticket = JSON.parse(String(f.get('ticket')) || 'null');
     }

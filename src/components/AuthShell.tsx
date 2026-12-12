@@ -1,0 +1,3 @@
+import type {ReactNode} from 'react';
+import {MapPin,ArrowUpRight} from 'lucide-react';
+export default function AuthShell({title,description,children}:{title:string;description:string;children:ReactNode}){return <main className="page auth-shell"><section className="auth-story"><span className="eyebrow">NAMBIKKAI · ERODE</span><span className="auth-emblem"><MapPin size={40}/></span><h2>Your next local<br/>story starts here.</h2><p>Plan a thoughtful journey. Discover local makers. Keep your favourite moments close.</p><div className="auth-story-footer">Local roots. Lasting memories.<ArrowUpRight size={22}/></div></section><section className="auth-action"><span className="eyebrow">WELCOME TO NAMBIKKAI</span><h1>{title}</h1><p>{description}</p>{children}</section></main>;}

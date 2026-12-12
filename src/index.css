@@ -15,3 +15,5 @@
 .auto-status{display:flex;align-items:center;gap:6px;color:#507453;font-size:12px;margin:14px 0 4px}.stop-body small{display:block;font-weight:700;font-size:15px;color:#1d5749;margin:5px 0}.stops>li{list-style:none}
 
 
+
+.plan-sync-status{position:fixed;bottom:8px;left:12px;z-index:900;background:#edf3e7;color:#214f43;padding:6px 12px;border-radius:8px;font-size:12px;max-width:70vw;box-shadow:0 2px 8px #0001}.plan-sync-status button{margin-left:8px;min-height:28px;padding:3px 8px}dialog{max-height:90vh;overflow:auto}dialog fieldset{border:1px solid #ccdcd3;border-radius:8px;padding:14px}dialog .muted{font-size:12px}
