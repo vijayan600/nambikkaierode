@@ -1,13 +1,26 @@
-import { t as tr } from 'i18next';
-import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { useRows, useSellers } from '../hooks/usePlaces';
-import { useItinerary } from '../hooks/useItinerary';
-import { type Place, hasCoordinates } from '../types';
-import { Page, Status, Photo } from '../components/ui';
-import PlaceInfo from '../components/place/PlaceInfo';
+import {useState} from 'react';
 import PinModal from '../components/place/PinModal';
-export default function PlacePage() { const { slug = '' } = useParams(), query = useRows<Place>('places', { id: slug }), { data: sellers = [] } = useSellers(), buys = useRows<{
-    product_name: string;
-    note: string;
-}>('place_products', { place_id: slug }), { add } = useItinerary(), [editing, setEditing] = useState(false), p = query.data?.[0]; return <Page title={p?.name || 'Place details'}><Status loading={query.isPending} error={query.error} empty={!query.isPending && !p}/>{p && <><div className="detail-grid"><Photo src={p.images?.[0]} alt={p.name}/><div><span className="eyebrow">{p.category}</span><h2>{p.name}</h2><PlaceInfo place={p}/><div className="button-row"><button disabled={!hasCoordinates(p)} onClick={() => add(p)}>{tr("Add to plan")}</button><Link className="button secondary" to="/plan">{tr("Open planner")}</Link>{hasCoordinates(p) && <a className="button secondary" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng}>{tr("Directions")}</a>}<button className="secondary" onClick={() => setEditing(true)}>{tr("Update data")}</button></div></div></div><h2 className="section-title">{tr("What to buy here")}</h2><Status error={buys.error} empty={!buys.isPending && !buys.data?.length}/>{buys.data?.map(b => <p key={b.product_name}><strong>{b.product_name}</strong> · {b.note}</p>)}<h2>{tr("Verified sellers nearby")}</h2>{sellers.filter(s => s.place_id === p.id && s.status === 'verified').map(s => <p key={s.id}><Link to={'/s/' + s.slug}>{s.business_name}</Link></p>)}{!sellers.some(s => s.place_id === p.id && s.status === 'verified') && <p>{tr("Not available yet")}</p>}{editing && <PinModal type="place" id={p.id} slug={p.id} onClose={() => setEditing(false)}/>}</>}</Page>; }
+import {useParams,Link} from 'react-router-dom';
+import {useRows,useSellers} from '../hooks/usePlaces';
+import {useItinerary} from '../hooks/useItinerary';
+import {type Place,hasCoordinates} from '../types';
+import type {PlaceGuide,ShopDetails} from '../types/content';
+import {Status,Photo,safeUrl} from '../components/ui';
+import PlaceInfo from '../components/place/PlaceInfo';
+import PhotoCarousel from '../components/place/PhotoCarousel';
+import Reviews from '../components/place/Reviews';
+export default function PlacePage(){
+ const [editing,setEditing]=useState(false);
+ const {slug=''}=useParams(),query=useRows<Place>('places',{id:slug,published:true}),guide=useRows<PlaceGuide>('place_guides',{place_id:slug,published:true}),sellers=useSellers(),details=useRows<ShopDetails>('seller_details'),{add,trip}=useItinerary();
+ const p=query.data?.[0],g=guide.data?.[0],shops=sellers.data?.filter(s=>s.place_id===slug&&s.status==='verified')||[];
+ return <main className="page experience-page"><div className="experience-toolbar"><Link to="/plan">← Back to Erode map</Link><Link className="button secondary" to="/seller">Shop owner login</Link></div><Status loading={query.isPending} error={query.error}/>{!query.isPending&&!query.error&&!p&&<div className="notice">This place is not published yet. Its guide will appear after the Supabase content update is applied.</div>}{p&&<>
+ <PhotoCarousel key={p.id} title={p.name} subtitle={g?.tagline||p.category} slides={g?.slides?.length?g.slides:p.images.map(url=>({url,title:p.name}))}/>
+ <div className="experience-meta"><span>{p.category}</span><span>{p.address||'Erode district, Tamil Nadu'}</span><a href="#visitor-reviews">Visitor reviews ↓</a></div>
+ <div className="button-row"><button disabled={trip.stops.some(s=>s.place.id===p.id)} onClick={()=>add(p)}>{trip.stops.some(s=>s.place.id===p.id)?'Added to plan':'Add to plan'}</button><Link className="button secondary" to="/plan">Open my plan</Link>{hasCoordinates(p)&&<a className="button secondary" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng}>Directions</a>}</div>
+ <Status error={guide.error}/><div className="experience-intro"><span className="eyebrow">THE NAMBIKKAIERODE GUIDE</span><h2>A little closer to {p.name}</h2><p>{g?.intro||p.summary||'The local guide is being prepared.'}</p></div>
+ {g?.sections?.map((s,i)=><section className={'story-section '+(i%2?'reverse':'')} key={i}><div><span className="eyebrow">{String(i+1).padStart(2,'0')} · DISCOVER</span><h2>{s.title}</h2>{s.body.split('\n').filter(Boolean).map((paragraph,j)=><p key={j}>{paragraph}</p>)}</div>{s.image&&<figure><Photo src={safeUrl(s.image)} alt={s.title}/>{s.credit&&<figcaption><a href={safeUrl(s.source_url)} target="_blank" rel="noreferrer">{s.credit}</a>{s.license_url&&<> · <a href={safeUrl(s.license_url)} target="_blank" rel="noreferrer">Licence</a></>} · Cropped to fit</figcaption>}</figure>}</section>)}
+ <section className="visit-guidelines"><span className="eyebrow">BEFORE YOU GO</span><h2>A thoughtful visit</h2>{g?.guidelines?.length?<ul>{g.guidelines.map((line,i)=><li key={i}>{line}</li>)}</ul>:<p>Confirm current opening hours, access and ticket prices with the venue.</p>}</section>
+ <details className="practical-details"><summary>Practical information & source</summary><button className="secondary" onClick={()=>setEditing(true)}>Place editor PIN</button><PlaceInfo place={p}/>{safeUrl(g?.source_url)&&<a href={safeUrl(g?.source_url)} target="_blank" rel="noreferrer">Read the district tourism source</a>}</details>
+ <section className="nearby-shops"><span className="eyebrow">MEET THE LOCAL MAKERS</span><h2>Shops around {p.name}</h2><p>Explore shops linked to this place and verified by Nambikkai.</p><Status loading={sellers.isPending} error={sellers.error||details.error}/>{!shops.length&&!sellers.isPending&&<p className="notice">No verified shops have been linked to this place yet. Shop owners can register for review.</p>}<div className="card-grid">{shops.map(s=>{const detail=details.data?.find(d=>d.seller_id===s.id);return <article className="card" key={s.id}><Photo src={safeUrl(detail?.images?.[0]?.url)} alt={s.business_name}/><div className="card-body"><span className="eyebrow">{s.seller_type||'Local shop'}</span><h3>{s.business_name}</h3><p>{detail?.specialities||s.address}</p><Link className="button secondary" to={'/s/'+s.slug}>Visit shop & products →</Link></div></article>;})}</div></section>
+ {editing&&<PinModal type="place" id={p.id} slug={p.id} onClose={()=>setEditing(false)}/>}<div id="visitor-reviews"><Reviews key={p.id} placeId={p.id} name={p.name}/></div></>}</main>;
+}

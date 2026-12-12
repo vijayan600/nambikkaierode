@@ -1,6 +1,6 @@
 import type { Place } from '../types';
 // These are diagram positions, NOT latitude/longitude or routing data.
-// Landmark names/IDs are from the user's supplied 003_seed_erode.sql.
+// Static diagram reference labels; published details are fetched from Supabase.
 export const landmarks=[
 {id:'bannari-amman-temple',name:'Bannari Amman Temple',category:'Temple',x:31,y:25},
 {id:'bhavanisagar-dam',name:'Bhavanisagar Dam',category:'Nature / Dam',x:22,y:43},

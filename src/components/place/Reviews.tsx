@@ -1,0 +1,15 @@
+import {useState} from 'react';
+import {Link,useLocation} from 'react-router-dom';
+import {useRows} from '../../hooks/usePlaces';
+import {useAuth} from '../../hooks/useAuth';
+import {supabase} from '../../lib/supabase';
+import {Status,Photo,errorText,safeUrl} from '../ui';
+import type {VisitorReview} from '../../types/content';
+export default function Reviews({placeId,sellerId,name}:{placeId?:string;sellerId?:string;name:string}){
+ const filters:Record<string,string>=placeId?{place_id:placeId}:{seller_id:sellerId!};
+ const q=useRows<VisitorReview>('visitor_reviews',{...filters,status:'published'}),{user}=useAuth(),location=useLocation();
+ const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);const rows=q.data||[];
+ const average=rows.length?(rows.reduce((n,r)=>n+r.rating,0)/rows.length).toFixed(1):null;
+ return <section className="reviews-section"><div><span className="eyebrow">VISITOR STORIES</span><h2>{name} reviews</h2><div className="rating-summary"><strong>{average||'—'}</strong><span>{rows.length?`${rows.length} published reviews`:'Be the first to share your visit'}</span></div><p>Reviews are visitor opinions, checked before publication.</p></div><div><Status loading={q.isPending} error={q.error}/><div className="review-grid">{rows.map(r=><article className="visitor-review" key={r.id}>{r.image_url&&<Photo src={safeUrl(r.image_url)} alt={'Visit photo by '+r.display_name}/>}<div><span className="review-stars" aria-label={r.rating+' out of 5'}>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><p>“{r.body}”</p><footer>{r.display_name} · {new Date(r.created_at).toLocaleDateString()}</footer></div></article>)}</div>
+ {user?<form className="form-card" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage('');const form=e.currentTarget,f=new FormData(form);try{const {error}=await supabase.from('visitor_reviews').insert({...filters,author_id:user.id,display_name:String(f.get('name')),rating:Number(f.get('rating')),body:String(f.get('body')),image_url:String(f.get('image'))||null});if(error)throw error;form.reset();setMessage('Thank you. Your review is awaiting moderation.');}catch(e){setMessage(errorText(e));}finally{setBusy(false);}}}><h3>Share your experience</h3><label>Your public name<input name="name" required maxLength={80}/></label><label>Rating<select name="rating" defaultValue="5">{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} stars</option>)}</select></label><label>Your review<textarea name="body" required minLength={10} maxLength={2000}/></label><label>Your own photo URL (optional)<input name="image" type="url" pattern="https://.*"/></label><button disabled={busy}>Submit review</button></form>:<Link className="button secondary" to={'/login?next='+encodeURIComponent(location.pathname)}>Sign in to write a review</Link>}{message&&<p role="status" className="notice">{message}</p>}</div></section>;
+}

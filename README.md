@@ -1,12 +1,21 @@
-# Vehicle options update
-Every leg now offers Auto (default), Bus and Bike taxi. Selecting a vehicle recalculates later arrivals. Each leg retains separate editable travel estimates in the local draft. Existing travel estimates migrate to Auto.
-Auto uses a road-driving estimate when available. Bus and bike-taxi timings require supplied estimates; these are not live schedules or availability. Example 20/30/10 values are not hard-coded across all trips.
-No SQL migration is required. Vehicle preferences persist on this device; cloud share pages do not yet display them.
+# Place experiences update
+See [SETUP-EXPERIENCES.md](SETUP-EXPERIENCES.md) for the new place guides, carousel photos, real shop registration, owner access, reviews and Razorpay setup. Apply the two separately delivered SQL updates 008 and 009 before using these pages. Content is fetched from Supabase, not bundled in React.
+
+# Travel details update
+Each arrow between consecutive places contains Auto (default), Bus and Bike taxi cards showing demo minutes and INR cost. Switching a vehicle immediately updates subsequent arrivals and the detailed totals: travel, visits, overall duration and selected travel cost. Four stops create three travel legs, unless a separate starting/final place is selected.
+
+Demo model only: reference-place distances are synthetic scenario inputs in `src/lib/transport.ts`, not measured Erode routes. Auto: 30 km/h and INR 30 + 18/km. Bus: 25 km/h + 8 minutes waiting and INR 10 + 2.5/km per passenger. Bike taxi: 40 km/h + 2 minutes pickup and INR 20 + 10/km per booking. Times round up; costs round to whole INR. These are not verified fares, bus routes, service availability or live schedules. No distance means unknown, never a free journey. Entry tickets, food and shopping are excluded.
+
+Existing manual time overrides stay in the local draft. Clear a manual time to restore the demo calculation. No database migration is needed for this update. Vehicle choices persist on this device; cloud share pages do not yet show vehicle preferences.
+
+The assistant now falls back to a clearly labelled basic local helper if the AI endpoint fails. It can list reference places and summarize the current itinerary and demo totals; it is not generative AI. For real AI, deploy `supabase/functions/assistant-chat` and configure the server-only LLM secrets described below. Never put an LLM key in VITE variables.
+
+Checks: `npm run typecheck`, `node --import tsx scripts/test-travel-details.ts`, `node --import tsx scripts/test-static-map.tsx`, `npm run build`.
 
 # Updated: illustrated Erode map
 The live Leaflet tile map has been replaced on /plan by a bundled SVG district illustration with eight large clickable landmarks from your supplied SQL. It has grey land, white illustrative streets, green areas, a blue illustrative river and coloured pins, following your reference.
 
-Click a point, then Add to plan. Stops are numbered and connected in selection order. The first arrival is 10:00 AM; stay and travel durations update subsequent arrivals automatically. Without published coordinates, enter YOUR travel minutes in the planner. These values are labelled Your estimate; they are not invented road timings. Published coordinates enable OSRM estimates again.
+Click a point, then Add to plan. Stops are numbered and connected in selection order. The first arrival is 10:00 AM; stay and travel durations update subsequent arrivals automatically. The eight reference landmarks have user-approved demo travel estimates. You can override travel minutes per vehicle. Published coordinates allow OSRM distance lookup, but vehicle times and fares remain demo estimates.
 
 Reference landmarks remain selectable even while database details are unavailable. No private/unpublished database rows are read. These minimal names/categories come from your supplied reference; live details, prices and verified status still require Supabase. Drafts persist on the device. Cloud saving requires the relevant places to be published and configured.
 
@@ -27,16 +36,10 @@ npm run dev
 ```
 The supplied project URL and publishable key are already in .env. No secret keys are included.
 
-## IMPORTANT: fix your existing Supabase database
-Your project URL and publishable key were tested successfully. The database currently rejects reads with PostgreSQL error 42501: permission denied for table places. Other requested tables also returned permission errors.
+## Database managed in Supabase
+You confirmed that all seven SQL setup files have been applied in Supabase. Local SQL migrations, the seed JSON, the seed uploader and the migration-dependent database test have been removed at your request. This checkout connects to the existing Supabase project; it cannot recreate a fresh database by itself. Manage database records and schema in Supabase.
 
-In Supabase SQL Editor, run these NEW files in order:
-1. supabase/migrations/004_app_features.sql
-2. supabase/migrations/005_owner_pins.sql
-3. supabase/migrations/006_commerce.sql
-4. supabase/migrations/007_workflow_refinements.sql
-
-Do not rerun 001 or 002 on your existing project. Your original 001â€“003 files are preserved. The new grants retain RLS; they do not publish hidden places or give browsers service-role access.
+The Supabase client, public queries and Edge Functions remain required application code. RLS still applies to frontend requests. Static map artwork/landmark labels, approved demo transport estimates and browser itinerary drafts remain UI features, not a local database mirror.
 
 ## Make Erode markers appear
 Your supplied seed contains 8 places, all unpublished with no coordinates. The site deliberately does not invent locations or publish them.
@@ -82,12 +85,12 @@ Set a long random PIN_SIGNING_SECRET. Admin /admin/qr creates/reset PINs; first 
 Shop PIN editors can change products/prices; admin can review and restore content from edit history.
 
 ## Payments and hub
-Only Razorpay TEST keys are accepted. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET and explicit SHIPPING_FEE_INR/HANDLING_FEE_INR.
+Razorpay defaults to test mode. Explicit RAZORPAY_MODE=live with matching live keys enables real payments. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET and explicit SHIPPING_FEE_INR/HANDLING_FEE_INR.
 Configure the webhook URL:
 https://zhlxjjgwpminkxeshano.supabase.co/functions/v1/razorpay-webhook
 Subscribe to payment.captured and order.paid; enable automatic capture in Razorpay.
 Payments are checked server-side against stored order totals, signatures and provider capture status.
-Checkout currently accepts Indian addresses. International courier quotes, live payments, automatic refunds and automatic reservation expiry remain deployment extensions.
+Checkout currently accepts Indian addresses. International courier quotes, automatic refunds and automatic reservation expiry remain deployment extensions.
 Inventory is reserved when an order is created. Abandoned provider orders require manual reconciliation before releasing inventory. Do not blindly release a reservation that could still receive payment.
 Hub staff need profiles.role = hub_staff AND a matching hub_members row. The hub records purchase/QC, packs, ships and settles payouts through restricted RPCs.
 
@@ -98,17 +101,11 @@ Verify provider availability and billing in your account. No provider credential
 ## Validation
 ```sh
 npm run build
-node scripts/test-database.mjs
 npx tsx scripts/test-routing.ts
 npx tsx scripts/test-planner.ts
 ```
-Database checks run in isolated PGlite/PostgreSQL, never your live database. They exercise customer, seller, admin, hub and anonymous permissions, PIN lockouts, sharing, payment idempotency and fulfilment.
 Edge Functions were type-checked with Deno. Desktop/mobile layouts and Tamil switching were inspected in the browser.
-Live marker loading, authenticated flows, payments and AI need the database migration/secrets setup above before end-to-end verification.
-
-## Seed source
-scripts/data/erode-data.json was reconstructed from your supplied 003_seed_erode.sql before any test fixtures were added. It is never imported by the browser.
-npm run seed is a dry run. A fresh database can use npm run seed -- --apply with server-only environment variables. Existing records are preserved.
+Authenticated flows, payments and AI still need their respective server secrets and deployed Edge Functions for end-to-end verification.
 
 ## References
 Supabase publishable keys and RLS: https://supabase.com/docs/guides/api-keys

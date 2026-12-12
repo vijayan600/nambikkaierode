@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom';
 import { t as tr } from 'i18next';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -22,7 +23,7 @@ export default function SellerDashboard() {
     finally {
         setBusy(false);
     } }
-    return <Page title={tr("Seller workspace")}><Status loading={q.isPending} error={q.error}/>{!shop && !q.isPending ? <form className="form-card" onSubmit={e => { e.preventDefault(); void register(); }}><h2>{tr("Register your shop")}</h2><label>{tr("Business name")}<input required value={name} onChange={e => setName(e.target.value)}/></label><label>{tr("Address")}<textarea required value={address} onChange={e => setAddress(e.target.value)}/></label><button disabled={busy}>{tr("Submit for verification")}</button></form> : shop && <><h2>{shop.business_name}</h2><p className="badge">{shop.status}</p><p>{tr("Ask the admin to verify your GI Authorized User number against the registry.")}</p><form key={selected?.id || 'new'} className="form-card" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try {
+    return <Page title={tr("Seller workspace")}><Status loading={q.isPending} error={q.error}/>{!shop && !q.isPending ? <form className="form-card" onSubmit={e => { e.preventDefault(); void register(); }}><h2>{tr("Register your shop")}</h2><label>{tr("Business name")}<input required value={name} onChange={e => setName(e.target.value)}/></label><label>{tr("Address")}<textarea required value={address} onChange={e => setAddress(e.target.value)}/></label><button disabled={busy}>{tr("Submit for verification")}</button></form> : shop && <><h2>{shop.business_name}</h2><Link className="button" to={'/s/'+shop.slug+'/manage'}>Manage shop details & products</Link><p className="badge">{shop.status}</p><p>{tr("Ask the admin to verify your GI Authorized User number against the registry.")}</p><form key={selected?.id || 'new'} className="form-card" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try {
         const f = new FormData(e.currentTarget);
         const price = Number(f.get('price')), stock = Number(f.get('stock'));
         if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0)

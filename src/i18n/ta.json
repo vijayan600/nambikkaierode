@@ -22,5 +22,20 @@
   "Search places": "இடங்களைத் தேடு",
   "Ask your travel assistant": "பயண உதவியாளரிடம் கேளுங்கள்",
   "Explore slowly. Remember more.": "நிதானமாகச் சுற்றுங்கள். நினைவுகளைச் சேருங்கள்.",
-  "Find your next local story.": "உங்கள் அடுத்த உள்ளூர் கதையைக் கண்டறியுங்கள்."
+  "Find your next local story.": "உங்கள் அடுத்த உள்ளூர் கதையைக் கண்டறியுங்கள்.",
+  "Travel breakdown": "பயண விவரம்",
+  "YOUR JOURNEY · DEMO ESTIMATES": "உங்கள் பயணம் · மாதிரி மதிப்பீடுகள்",
+  "Total travel time": "மொத்தப் பயண நேரம்",
+  "Time at places": "இடங்களில் செலவிடும் நேரம்",
+  "Overall duration": "மொத்த நேரம்",
+  "Total travel cost": "மொத்தப் பயணச் செலவு",
+  "Auto": "ஆட்டோ",
+  "Bus": "பேருந்து",
+  "Bike taxi": "பைக் டாக்ஸி",
+  "Default": "இயல்புநிலை",
+  "Travel to": "செல்லும் இடம்",
+  "Basic local helper · AI service unavailable": "அடிப்படை உள்ளூர் உதவியாளர் · AI சேவை கிடைக்கவில்லை",
+  "DEMO estimates only. Not live fares or schedules. Bus: one passenger; Auto/Bike: one booking.": "மாதிரி மதிப்பீடுகள் மட்டுமே. நேரடி கட்டணங்கள் அல்லது அட்டவணைகள் அல்ல. பேருந்து: ஒரு பயணி; ஆட்டோ/பைக்: ஒரு முன்பதிவு.",
+  "Travel only. Entry tickets, food and shopping are not included. Estimates are for one traveller.": "பயணம் மட்டும். நுழைவுச்சீட்டு, உணவு மற்றும் பொருட்கள் செலவு சேர்க்கப்படவில்லை. ஒரு பயணிக்கான மதிப்பீடுகள்.",
+  "Arrival = previous stop time + visit duration + selected vehicle time. DEMO estimates, not live.": "வருகை = முந்தைய வருகை நேரம் + பார்வை நேரம் + தேர்ந்தெடுத்த வாகனப் பயண நேரம். மாதிரி மதிப்பீடுகள் மட்டுமே."
 }

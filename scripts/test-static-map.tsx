@@ -4,6 +4,8 @@ import {MemoryRouter} from 'react-router-dom';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import assert from 'node:assert/strict';
 import '../src/lib/i18n';
+import AssistantPanel from '../src/components/assistant/AssistantPanel';
+import {supabase} from '../src/lib/supabase';
 import MapView from '../src/components/map/MapView';
 import PlannerPanel from '../src/components/planner/PlannerPanel';
 import {TripContext,emptyTrip} from '../src/hooks/useItinerary';
@@ -16,7 +18,7 @@ const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:Inf
 client.setQueryData(['places',{published:true},'*'],[]);
 client.setQueryData(['travel_rates',{},'*'],[]);
 let state:Trip=emptyTrip();
-function Harness(){const [trip,setTrip]=useState(emptyTrip());state=trip;return <QueryClientProvider client={client}><MemoryRouter><TripContext.Provider value={{trip,setTrip,notice:'',add:p=>setTrip(v=>addStop(v,p))}}><MapView places={mapPlaces([])} sellers={[]} legs={[]}/><PlannerPanel/></TripContext.Provider></MemoryRouter></QueryClientProvider>;}
+function Harness(){const [trip,setTrip]=useState(emptyTrip());state=trip;return <QueryClientProvider client={client}><MemoryRouter><TripContext.Provider value={{trip,setTrip,notice:'',add:p=>setTrip(v=>addStop(v,p))}}><MapView places={mapPlaces([])} sellers={[]} legs={[]}/><PlannerPanel/><AssistantPanel onClose={()=>{}}/></TripContext.Provider></MemoryRouter></QueryClientProvider>;}
 let renderer:ReactTestRenderer;
 await act(async()=>{renderer=create(<Harness/>);});
 assert.equal(renderer!.root.findAll(n=>n.type==='button'&&typeof n.props['aria-label']==='string'&&landmarks.some(p=>p.name===n.props['aria-label'])).length,8);
@@ -31,12 +33,12 @@ assert.equal(state.stops.length,2);
 const input=renderer!.root.findByProps({'aria-label':'Travel minutes to '+landmarks[1].name});
 await act(async()=>{input.props.onChange({target:{value:'25'}});});
 assert.ok(JSON.stringify(renderer!.toJSON()).includes('10:55 AM'));
-assert.ok(JSON.stringify(renderer!.toJSON()).includes('Your estimate'));
+assert.ok(JSON.stringify(renderer!.toJSON()).includes('DEMO estimates'));
 assert.equal(renderer!.root.findAllByType('polyline').length,1);
 const radios=()=>renderer!.root.findAllByType('input').filter(n=>n.props.type==='radio');
 assert.equal(radios().find(n=>n.props.value==='auto')!.props.checked,true);
 await act(async()=>{radios().find(n=>n.props.value==='bus')!.props.onChange();});
-assert.ok(JSON.stringify(renderer!.toJSON()).includes('Time unavailable'));
+assert.ok(JSON.stringify(renderer!.toJSON()).includes('11:22 AM'));
 await act(async()=>{renderer!.root.findByProps({'aria-label':'Travel minutes to '+landmarks[1].name}).props.onChange({target:{value:'30'}});});
 assert.ok(JSON.stringify(renderer!.toJSON()).includes('11:00 AM'));
 await act(async()=>{radios().find(n=>n.props.value==='bike_taxi')!.props.onChange();});
@@ -48,5 +50,14 @@ console.log('PASS vehicle choices: Auto default, Bus/Bike independent times, arr
 
 await act(async()=>{renderer!.root.findByProps({'aria-label':landmarks[0].name}).props.onClick();});
 assert.equal(renderer!.root.findAllByType('button').find(b=>b.props.disabled&&JSON.stringify(b.children.map(x=>typeof x==='string'?x:'')).includes('Added to plan'))?.props.disabled,true);
+const originalInvoke=supabase.functions.invoke;
+supabase.functions.invoke=async()=>({data:null,error:new Error('Function not deployed')});
+await act(async()=>{renderer!.root.findByProps({'aria-label':'Message'}).props.onChange({target:{value:'show my trip cost'}});});
+await act(async()=>{await renderer!.root.findByType('form').props.onSubmit({preventDefault(){}});});
+assert.ok(JSON.stringify(renderer!.toJSON()).includes('Basic local helper'));
+assert.ok(JSON.stringify(renderer!.toJSON()).includes('Travel cost:'));
+assert.ok(JSON.stringify(renderer!.toJSON()).includes('DEMO estimates, not live fares'));
+supabase.functions.invoke=originalInvoke;
+console.log('PASS assistant endpoint failure produces a labelled local itinerary reply.');
 await act(async()=>{renderer!.unmount();});client.clear();
 console.log('PASS: 8 static pins, selection card, add-to-plan, first arrival, manual travel input, automatic 10:55 arrival, connecting line and duplicate prevention.');

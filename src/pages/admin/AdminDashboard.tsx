@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRows } from '../../hooks/usePlaces';
 import { supabase } from '../../lib/supabase';
-import { hasCoordinates, type Place, type Seller } from '../../types';
+import { type Place, type Seller } from '../../types';
 import { Page, Status, errorText } from '../../components/ui';
 export default function AdminDashboard() {
     const places = useRows<Place>('places'), sellers = useRows<Seller>('sellers'), reports = useRows<{
@@ -29,10 +29,7 @@ export default function AdminDashboard() {
     finally {
         setBusy(false);
     } }
-    return <Page title={tr("Admin workspace")}><div className="button-row"><Link className="button secondary" to="/admin/qr">{tr("QR codes & PINs")}</Link><Link to="/hub">{tr("Hub fulfilment")}</Link></div><div className="filters">{['places', 'sellers', 'rates', 'reports', 'history'].map(x => <button className={tab === x ? 'selected' : ''} key={x} onClick={() => setTab(x)}>{x}</button>)}</div>{message && <p className="notice" role="status">{message}</p>}{tab === 'history' && <EditHistory />}{tab === 'places' && <><Status loading={places.isPending} error={places.error}/>{places.data?.map(p => <form className="card catalog-card" key={p.id} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), lat = String(f.get('lat')) === '' ? null : Number(f.get('lat')), lng = String(f.get('lng')) === '' ? null : Number(f.get('lng')), published = f.get('published') === 'on'; if (published && !hasCoordinates({ lat, lng })) {
-        setMessage('Published places need valid coordinates.');
-        return;
-    } let timings: unknown, ticket: unknown; try {
+    return <Page title={tr("Admin workspace")}><div className="button-row"><Link className="button secondary" to="/admin/qr">{tr("QR codes & PINs")}</Link><Link className="button secondary" to="/admin/content">Place stories, shops & reviews</Link><Link to="/hub">{tr("Hub fulfilment")}</Link></div><div className="filters">{['places', 'sellers', 'rates', 'reports', 'history'].map(x => <button className={tab === x ? 'selected' : ''} key={x} onClick={() => setTab(x)}>{x}</button>)}</div>{message && <p className="notice" role="status">{message}</p>}{tab === 'history' && <EditHistory />}{tab === 'places' && <><Status loading={places.isPending} error={places.error}/>{places.data?.map(p => <form className="card catalog-card" key={p.id} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), lat = String(f.get('lat')) === '' ? null : Number(f.get('lat')), lng = String(f.get('lng')) === '' ? null : Number(f.get('lng')), published = f.get('published') === 'on'; let timings: unknown, ticket: unknown; try {
         timings = JSON.parse(String(f.get('timings')) || 'null');
         ticket = JSON.parse(String(f.get('ticket')) || 'null');
     }
