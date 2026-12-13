@@ -23,7 +23,7 @@ export function Page({ title, intro, children, className = '' }: {
     className?: string;
     intro?: string;
     children: ReactNode;
-}) { const { t } = useTranslation(); return <main className={'page '+className}><div className="page-heading"><span className="eyebrow">NAMBIKKAI · ERODE</span><h1>{t(title)}</h1>{intro && <p>{t(intro)}</p>}</div>{children}</main>; }
+}) { const { t } = useTranslation(); return <main className={'page '+className}><div className="page-heading"><span className="eyebrow">THADAM · ERODE</span><h1>{t(title)}</h1>{intro && <p>{t(intro)}</p>}</div>{children}</main>; }
 export function Photo({ src, alt }: {
     src?: string;
     alt: string;

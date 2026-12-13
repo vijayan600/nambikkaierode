@@ -51,7 +51,7 @@ export default function Checkout() {
     async function pay(paymentQuote: Quote | null = quote) { if (!paymentQuote)
         return; setBusy(true); try {
         await loadCheckout();
-        const r = new window.Razorpay({ key: paymentQuote.key_id, order_id: paymentQuote.razorpay_order_id, amount: paymentQuote.amount, currency: 'INR', name: paymentQuote.mode==='test'?'NambikkaiErode · TEST MODE':'NambikkaiErode', description: 'Local products through Nambikkai Erode', prefill: { email: user?.email?.endsWith('@customers.nambikkai.invalid')?undefined:user?.email, name: address.name, contact: address.phone }, modal: { ondismiss: () => {setBusy(false);setPaymentOpen(false);} }, handler: async (response: RazorpayResult) => { try {
+        const r = new window.Razorpay({ key: paymentQuote.key_id, order_id: paymentQuote.razorpay_order_id, amount: paymentQuote.amount, currency: 'INR', name: paymentQuote.mode==='test'?'THADAM · TEST MODE':'THADAM', description: 'Local products through THADAM', prefill: { email: user?.email?.endsWith('@customers.nambikkai.invalid')?undefined:user?.email, name: address.name, contact: address.phone }, modal: { ondismiss: () => {setBusy(false);setPaymentOpen(false);} }, handler: async (response: RazorpayResult) => { try {
                 const result = await invoke<{
                     paid: boolean;
                 }>('verify-payment', { ...response, order_id: paymentQuote.id });
