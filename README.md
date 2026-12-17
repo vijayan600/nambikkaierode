@@ -1,3 +1,5 @@
+> Latest update: see [mobile, Google login and admin email setup](SETUP-MOBILE-GOOGLE-NOTIFICATIONS.md). Apply migration 015 after 014; 016 enables optional automatic email dispatch after service setup.
+
 # Place experiences update
 See [SETUP-EXPERIENCES.md](SETUP-EXPERIENCES.md) for the new place guides, carousel photos, real shop registration, owner access, reviews and Razorpay setup. Apply the two separately delivered SQL updates 008 and 009 before using these pages. Content is fetched from Supabase, not bundled in React.
 

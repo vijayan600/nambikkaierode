@@ -5,6 +5,8 @@ import './index.css';
 import './static-map.css';
 import './experience.css';
 import './interface.css';
+import './mobile.css';
+import './typography.css';
 
 const rootElement = document.getElementById('root');
 

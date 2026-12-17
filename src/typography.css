@@ -1,0 +1,48 @@
+/* Shared Latin and Tamil fallbacks also apply when web fonts are unavailable. */
+:root {
+  --body-font: 'DM Sans','Noto Sans Tamil','Nirmala UI','Tamil Sangam MN',system-ui,sans-serif;
+  --title-font: 'DM Serif Display','Noto Sans Tamil','Nirmala UI',Georgia,serif;
+  font-family: var(--body-font);
+}
+body, .experience-page h2, .experience-title h1, .leaflet-container,
+button,input,select,textarea,.button,dialog { font-family:var(--body-font); }
+h1,h2,.static-selection h3 { font-family:var(--title-font); text-wrap:balance; }
+p,li,label,summary { line-height:1.55 }
+button,.button, .header a { line-height:1.35; }
+button,.button { white-space:normal; text-align:center; overflow-wrap:anywhere }
+.form-card label,.admin-main label,.owner-workspace label { font-size:0.9375rem; }
+.form-card :is(input,textarea,select),.admin-main :is(input,textarea,select) { font-size:1rem; line-height:1.5; }
+.admin-main,.owner-workspace,.shop-summary,.card-body { overflow-wrap:anywhere; }
+.shop-summary { display:grid; gap:6px; margin:12px 0 20px; line-height:1.55; }
+.shop-summary p { margin:0; white-space:pre-line; }
+.shop-summary span { font-size:.9375rem; color:#415d55; }
+.header nav .owner-entry { color:#235748; font-weight:700; }
+.header nav { gap:clamp(12px,1.65vw,28px); }
+.header { flex-wrap:wrap; gap:12px 20px; }
+.header-actions { flex-wrap:wrap; }
+:lang(ta):is(h1,h2,h3,p,a,label,button,summary,.eyebrow) { letter-spacing:normal; line-height:1.55; }
+@media(max-width:800px) {
+  .header { padding:8px 12px 0; gap:6px; }
+  .header .brand-image { max-width:35vw; }
+  .header-actions { gap:5px; }
+  .header .header-actions :is(.signin,.account-link,.text-button,.language,.icon-link) {
+    min-height:40px; font-size:13px!important; padding:7px 9px!important;
+  }
+  .header nav {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px; height:auto; overflow:visible; white-space:normal;
+  }
+  .header nav:has(.owner-entry) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .header nav a { min-height:48px; padding:6px 2px; font-size:13px; text-align:center; justify-content:center; }
+  .header nav .owner-entry { background:#edf4ed; border-radius:10px 10px 0 0; }
+  input:not([type=checkbox]):not([type=radio]),textarea,select { font-size:16px; }
+  .page h1,.admin-main h1 { font-size:clamp(1.65rem,7vw,2.25rem); }
+  .page .experience-title h1 { font-size:clamp(1.65rem,7.5vw,3rem); letter-spacing:-.02em; }
+  .admin-main .button-row,.owner-workspace .button-row { flex-wrap:wrap; gap:8px; }
+  .admin-main .button-row>* { flex:1 1 140px; }
+  .page .notice,.admin-sidebar nav a,.card-body p,.page .muted { font-size:14px; }
+}
+@media(max-width:480px) {
+  .header .brand-image { max-width:155px; margin:auto; }
+  .header .header-actions { width:100%; justify-content:center; margin:0; }
+}

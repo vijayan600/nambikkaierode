@@ -1,6 +1,7 @@
+import GoogleLogin from '../components/GoogleLogin';
 import AuthShell from '../components/AuthShell';
 import CustomerLogin from '../components/CustomerLogin';
-import { Link } from 'react-router-dom';
+
 import { t as tr } from 'i18next';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -12,7 +13,8 @@ function EmailLogin() { const [signup, setSignup] = useState(false), [email, set
         throw error;
     if (data.session && data.user) {
         const next = params.get('next');
-        const profile = await supabase.from('profiles').select('role').eq('id',data.user.id).single();
+        const profile = await supabase.from('profiles').select('role,account_kind').eq('id',data.user.id).single();
+        if(!signup && params.get('owner')==='1' && profile.data?.account_kind!=='owner' && profile.data?.role!=='admin'){await supabase.auth.signOut();setMessage('Use your registered shop owner account.');return;}
         navigate(!signup && next?.startsWith('/') && !next.startsWith('//') ? next : signup ? '/account' : profile.data?.role==='admin' ? '/admin' : '/seller');
     }
     else
@@ -23,6 +25,6 @@ catch (e) {
 }
 finally {
     setBusy(false);
-} }}><label>{tr("Email")}<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>{tr("Password")}<input type="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)}/></label><button disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button><button type="button" className="secondary" onClick={() => setSignup(!signup)}>{signup ? 'Already have an account?' : 'Create an account'}</button>{message && <p role="status" className="notice">{message}</p>}</form></AuthShell>; }
+} }}><label>{tr("Email")}<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>{tr("Password")}<input type="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)}/></label><button disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button>{params.get('admin')!=='1'&&<button type="button" className="secondary" onClick={() => setSignup(!signup)}>{signup ? 'Already have an account?' : 'Create an account'}</button>}{message && <p role="status" className="notice">{message}</p>}</form><GoogleLogin owner={signup&&params.get('admin')!=='1'} next={params.get('next')||(params.get('admin')==='1'?'/admin':'/seller')}/></AuthShell>; }
 
-export default function Login(){const [params]=useSearchParams(),navigate=useNavigate();if(params.get('owner')==='1'||params.get('admin')==='1')return <EmailLogin/>;return <Page className="auth-landing" title="Customer login"><p>Use your username to save plans and place orders.</p><Link to="/login?owner=1">Shop owner / admin email login</Link><CustomerLogin purpose="login" onClose={()=>navigate('/plan')} onSuccess={()=>navigate('/account')}/></Page>;}
+export default function Login(){const [params]=useSearchParams(),navigate=useNavigate();if(params.get('owner')==='1'||params.get('admin')==='1')return <EmailLogin/>;return <Page className="auth-landing" title="Customer login"><p>Use your email to save plans and place orders.</p><CustomerLogin purpose="login" onClose={()=>navigate('/plan')} onSuccess={()=>navigate('/account')}/></Page>;}

@@ -1,5 +1,6 @@
 import type { Point, Leg } from '../types';
-export function fallbackKm(a: Point, b: Point) { const rad = Math.PI / 180; const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, h))) * 1.3; }
+export function directKm(a: Point, b: Point) { const rad = Math.PI / 180; const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, h))); }
+export function fallbackKm(a:Point,b:Point){return directKm(a,b)*1.3;}
 export async function routeLeg(a: Point, b: Point, signal?: AbortSignal): Promise<Leg> {
   if (a.lat === b.lat && a.lng === b.lng) return { km: 0, minutes: 0, coordinates: [[a.lat, a.lng], [b.lat, b.lng]], approximate: false };
   try {

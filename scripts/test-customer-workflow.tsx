@@ -51,10 +51,10 @@ auth.signUp=async(args:any)=>{registered=args;return {data:{user:{id:'new-order-
 await act(async()=>{renderer=create(<CustomerLogin purpose="order" onClose={()=>{}} onSuccess={()=>{completed=true;}}/>,{createNodeMock:el=>el.type==='dialog'?{showModal(){},close(){}}:null});});
 await act(async()=>renderer!.root.findAllByType('button').find(b=>b.children.includes('Create an account'))!.props.onClick());
 const orderInputs=renderer!.root.findAllByType('input');assert.equal(orderInputs.length,8);
-const values=['newvisitor','test-password-only','Test customer','Test street','Erode','Tamil Nadu','638001','9999999999'];
+const values=['newvisitor@example.com','test-password-only','Test customer','Test street','Erode','Tamil Nadu','638001','9999999999'];
 await act(async()=>orderInputs.forEach((input,i)=>input.props.onChange({target:{value:values[i]}})));
 await act(async()=>renderer!.root.findByType('form').props.onSubmit({preventDefault(){}}));
-assert.equal(completed,true);assert.equal(registered.options.data.account_kind,'customer');assert.equal(writes.at(-1).postal_code,'638001');assert.equal(writes.at(-1).user_id,'new-order-customer');
+assert.equal(registered.email,'newvisitor@example.com');assert.equal(completed,true);assert.equal(registered.options.data.account_kind,'customer');assert.equal(writes.at(-1).postal_code,'638001');assert.equal(writes.at(-1).user_id,'new-order-customer');
 await act(async()=>renderer!.unmount());
 console.log('PASS order signup collects name, street, city, state, PIN and phone and saves address to signed-in customer.');
 assert.equal(customerEmail(' Visitor_One '),'visitor_one@customers.nambikkai.invalid');assert.throws(()=>customerEmail('a@b'));
