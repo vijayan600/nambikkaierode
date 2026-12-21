@@ -46,3 +46,19 @@ button,.button { white-space:normal; text-align:center; overflow-wrap:anywhere }
   .header .brand-image { max-width:155px; margin:auto; }
   .header .header-actions { width:100%; justify-content:center; margin:0; }
 }
+
+.nearby-shops article:target { outline:3px solid #37765b; outline-offset:4px; scroll-margin-block:85px; }
+
+.review-links,.approval-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.review-links a {display:flex;align-items:center;justify-content:space-between;padding:14px;background:#183f39;color:white;border-radius:12px;font-weight:600}
+.review-links b {padding:2px 10px;border-radius:24px;background:#f4daaa;color:#163e34}
+.admin-alerts {display:grid;gap:5px;background:#eef4eb;padding:16px;border-radius:12px;font-size:14px}
+.admin-alerts a:first-child,.publish-mode legend {font-weight:700}
+.approval-columns .card {margin:12px 0;padding:18px}
+.approval-columns .button-row {flex-wrap:wrap}
+.account-approvals section {scroll-margin-top:20px;min-width:0}
+.publish-mode {display:grid;gap:12px;border:1px solid var(--line);padding:16px;border-radius:12px}
+.publish-mode label {display:flex;align-items:center;gap:10px;cursor:pointer}
+.form-card .publish-mode input[type=radio] {width:18px;height:18px;min-height:18px;flex-shrink:0;accent-color:#205747}
+@media(min-width:1100px){.review-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.approval-columns{grid-template-columns:minmax(0,1fr)}.review-links{gap:6px}.review-links a{font-size:14px;padding:10px}}
