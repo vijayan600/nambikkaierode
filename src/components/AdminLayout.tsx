@@ -1,4 +1,34 @@
-import {type ReactNode} from 'react';
-import {Link,useLocation} from 'react-router-dom';
-const sections=[['accounts','Approvals'],['places','Places'],['sellers','Shop reviews'],['rates','Travel rates'],['reports','Reports'],['history','Edit history'],['notifications','Notifications']];
-export default function AdminLayout({children}:{children:ReactNode}){const location=useLocation(),section=new URLSearchParams(location.search).get('section')||'accounts';return <div className="admin-workspace"><aside className="admin-sidebar"><h2>THADAM admin</h2><nav aria-label="Admin sections">{sections.map(([id,label])=><Link key={id} aria-current={location.pathname==='/admin'&&section===id?'page':undefined} to={'/admin?section='+id}>{label}</Link>)}<Link aria-current={location.pathname==='/admin/content'?'page':undefined} to="/admin/content">Stories & shop assignments</Link><Link aria-current={location.pathname==='/admin/qr'?'page':undefined} to="/admin/qr">QR codes & PINs</Link><Link to="/hub">Order fulfilment</Link></nav></aside><div className="admin-main">{children}</div></div>;}
+import type { ReactNode } from 'react';
+import {Link,useLocation,useNavigate} from 'react-router-dom';
+import {ClipboardCheck, MapPin, Store, Route, Flag, History, Bell, BookOpen, QrCode, Package, PanelsTopLeft} from 'lucide-react';
+
+const sections = [
+  ['accounts','Approvals',ClipboardCheck],
+  ['places','Places',MapPin],
+  ['sellers','Shop reviews',Store],
+  ['rates','Travel rates',Route],
+  ['reports','Reports',Flag],
+  ['history','Edit history',History],
+  ['notifications','Notifications',Bell],
+  ['/admin/content','Stories & shop assignments',BookOpen],
+  ['/admin/qr','QR codes & PINs',QrCode],
+  ['/hub','Order fulfilment',Package]
+] as const;
+
+export default function AdminLayout({children}:{children:ReactNode}){
+  const location=useLocation(),navigate=useNavigate();
+  const section=location.pathname==='/admin' ? new URLSearchParams(location.search).get('section')||'accounts' : location.pathname;
+  const url=(key:string)=>key.startsWith('/')?key:'/admin?section='+key;
+  return <div className="admin-workspace">
+    <aside className="admin-sidebar">
+      <h2><PanelsTopLeft size={20}/>THADAM admin</h2>
+      <select aria-label="Admin sections" value={url(section)} onChange={e=>navigate(e.target.value)}>
+        {sections.map(([id,label])=><option key={id} value={url(id)}>{label}</option>)}
+      </select>
+      <nav aria-label="Admin sections">
+        {sections.map(([id,label,Icon])=><Link key={id} aria-current={section===id?'page':undefined} to={url(id)}><Icon size={18} aria-hidden/>{label}</Link>)}
+      </nav>
+    </aside>
+    <div className="admin-main">{children}</div>
+  </div>;
+}

@@ -7,6 +7,8 @@ import './experience.css';
 import './interface.css';
 import './mobile.css';
 import './typography.css';
+import './admin.css';
+import './owner.css';
 
 const rootElement = document.getElementById('root');
 

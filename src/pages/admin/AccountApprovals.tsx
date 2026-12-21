@@ -1,3 +1,4 @@
+import {RefreshCw, Store, UserRoundCheck, Bell, Package, ArrowUpRight, CircleCheck, UserRoundPlus} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ShopAssignment from './ShopAssignment';
 import type { Seller } from '../../types';
@@ -42,17 +43,27 @@ export default function AccountApprovals() {
       setMessage(shop.business_name+' published.');
     } catch(e){setMessage(errorText(e));}finally{setBusy(false);}
   }
+  const refreshing=accounts.isFetching||shops.isFetching||alerts.isFetching;
   return <section className="account-approvals">
-    <div className="button-row"><h2>Approvals</h2><button className="secondary" onClick={()=>{void accounts.refetch();void shops.refetch();void alerts.refetch();}}>Refresh</button></div>
+    <div className="approval-title"><div><span className="eyebrow">THADAM · Admin workspace</span><h1>Approvals</h1></div><button disabled={refreshing} className="secondary" onClick={()=>{void accounts.refetch();void shops.refetch();void alerts.refetch();}}><RefreshCw className={refreshing?"spin":""} size={16}/>Refresh</button></div>
     <Status loading={accounts.isPending||shops.isPending} error={accounts.error||shops.error||alerts.error}/>
     {message&&<p className="notice" role="status">{message}</p>}
-    <div className="review-links"><a href="#shop-requests">Shop reviews <b>{shops.data?.length??'…'}</b></a><a href="#owner-requests">Owner requests <b>{pending.length}</b></a><a href="#assign-owner">Assign shop</a><Link to="/hub">Orders →</Link></div>
-    <div className="admin-alerts" aria-live="polite">
-      <Link to="/admin?section=notifications">Latest notifications →</Link>
-      {alerts.data?.slice(0,2).map(row=><Link key={row.id} to={/^(paid|assignment):/.test(row.event_key)?'/hub':row.event_key.startsWith('owner:')?'#owner-requests':'#shop-requests'}>{row.subject} · {new Date(row.created_at).toLocaleString()}</Link>)}
+    <div className="review-links">
+      <a href="#shop-requests"><Store/>Shop reviews <b>{shops.data?.length??'–'}</b></a>
+      <a href="#owner-requests"><UserRoundCheck/>Owner requests <b>{accounts.data?pending.length:'–'}</b></a>
+      <a href="#assign-owner"><UserRoundPlus/>Assign shop<ArrowUpRight/></a>
+      <Link to="/hub"><Package/>Orders<ArrowUpRight/></Link>
     </div>
-    <div className="approval-columns"><section id="shop-requests"><h3>Shop reviews</h3>
-    {shops.data?.length===0&&<p>No shops awaiting review.</p>}
+    <section className="admin-alerts" aria-live="polite">
+      <div><h2><Bell size={19}/>Latest notifications</h2><Link to="/admin?section=notifications">View all →</Link></div>
+      {alerts.data?.length===0&&<p>No notifications yet.</p>}
+      {alerts.data?.slice(0,2).map(row=><Link key={row.id} to={/^(paid|assignment):/.test(row.event_key)?'/hub':row.event_key.startsWith('owner:')?'#owner-requests':row.event_key.startsWith('shop:')?'#shop-requests':'/admin?section=notifications'}>
+        <span>{row.subject.replace(/^THADAM[: –-]+/i,'')}</span>
+        <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</time>
+      </Link>)}
+    </section>
+    <div className="approval-columns"><section id="shop-requests"><h2><Store size={19}/>Shop reviews</h2>
+    {shops.data?.length===0&&<p className="queue-empty"><CircleCheck/>No shops awaiting review.</p>}
     {shops.data?.map(s=><article key={s.id} className="card catalog-card">
       <strong>{s.business_name}</strong><p>{s.places?.name||s.place_id}</p>
       <p>{accounts.data?.find(a=>a.user_id===s.owner_id)?.email}</p>
@@ -60,8 +71,8 @@ export default function AccountApprovals() {
       <div className="button-row"><button disabled={busy} onClick={()=>void publish(s)}>Approve & publish</button>
       <Link to={'/s/'+s.slug+'/manage'}>Review details</Link></div>
     </article>)}</section>
-    <section id="owner-requests"><h3>Owner requests</h3>
-    {!pending.length&&!accounts.isPending&&!history&&<p>No owners waiting for approval.</p>}
-    <button className="secondary" onClick={()=>setHistory(!history)}>{history?'Pending only':'Show all accounts'}</button>
+    <section id="owner-requests"><h2><UserRoundCheck size={19}/>Owner requests</h2>
+    {accounts.data&&!pending.length&&!history&&<p className="queue-empty"><CircleCheck/>No owners waiting for approval.</p>}
+    <button aria-expanded={history} className="secondary" onClick={()=>setHistory(!history)}>{history?'Pending only':'Show all accounts'}</button>
     {(history?accounts.data||[]:pending).map(a => <form className="card catalog-card" key={a.user_id} onSubmit={e => { e.preventDefault(); const form = new FormData(e.currentTarget); const decision = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value'); if (decision) void review(a.user_id, decision, String(form.get('note') || '')); }}><h3>{a.email}</h3><p>{a.full_name || 'New account'} · {a.role}</p><p><span className={'badge status-'+a.status}>{a.status}</span> · {new Date(a.requested_at).toLocaleString()}</p>{a.role !== 'admin' && <><label>Admin note<input name="note" maxLength={1000} defaultValue={a.review_note}/></label><div className="button-row"><button name="decision" value="approved" disabled={busy || a.status === 'approved'}>Approve account</button><button name="decision" value="rejected" className="secondary" disabled={busy || a.status === 'rejected'}>Reject account</button></div></>}</form>)}</section></div><section id="assign-owner"><ShopAssignment/></section></section>;
 }
