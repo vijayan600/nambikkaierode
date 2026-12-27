@@ -1,13 +1,13 @@
 import {useRows} from '../hooks/usePlaces';
 import type {Place} from '../types';
-export type Story={id:string;name:string;craft:string;place_id:string;seller_id:string|null;story:string;photo:string;video:string;workshop:string;apprentice:boolean;learners:number|null;consent:boolean;published:boolean};
+export type Story={is_demo?:boolean;id:string;name:string;craft:string;place_id:string;seller_id:string|null;story:string;photo:string;video:string;workshop:string;apprentice:boolean;learners:number|null;consent:boolean;published:boolean};
 export type Trail={id:string;title:string;description:string;stops:string[];published:boolean};
 export type Station={place_id:string;enabled:boolean;code:string};
 export type Stamp={place_id:string;points:number;earned_at:string;user_id:string};
 export type Application={id:string;artisan_id:string;contact:string;visit_date:string;kind:string;status:string;reply:string;created_at:string};
 export type Settings={headline:string;intro:string;cover:string;badge:string;points:number;milestone:number;passport_open:boolean;requests_open:boolean};
 export const useSettings=()=>useRows<Settings>('heritage_settings');
-export const useStories=()=>useRows<Story>('artisan_stories',{published:true,consent:true});
+export const useStories=()=>useRows<Story>('artisan_stories',{published:true});
 export const safeLink=(url:string)=>/^https:\/\//i.test(url||'')?url:'';
 export const located=(p:Place)=>Number.isFinite(p.lat)&&Number.isFinite(p.lng);
 export function km(a:Place,b:Place){

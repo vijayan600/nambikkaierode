@@ -23,7 +23,7 @@ export function ArtisanList({place,seller,query=''}:{place?:string;seller?:strin
  <Status loading={stories.isPending} error={stories.error}/>
  {list?.length===0&&<p>{query?'No matching stories.':'Artisan stories will appear here as makers share their work.'}</p>}
  <div className="weave">{list?.map(a=><Link className="swatch" key={a.id} to={'/artisans/'+a.id}>
- <Cover url={safeLink(a.photo)}/><div><small>{a.craft}</small><h3>{a.name} ↗</h3>
+ <Cover url={a.is_demo&&/^\/heritage\/[a-z]+[.]jpg$/.test(a.photo)?a.photo:safeLink(a.photo)}/><div><small>{a.craft}</small><h3>{a.name} ↗</h3>
  <span>{places.data?.find(p=>p.id===a.place_id)?.name}</span>
  {a.workshop&&<p>Workshop available</p>}{a.apprentice&&<p>Open to apprentices</p>}</div></Link>)}</div></section>;
 }
@@ -43,8 +43,8 @@ export function Artisan(){
  const [message,set]=useState(''),[busy,wait]=useState(false);
  const p=places.data?.find(x=>x.id===a?.place_id),shop=shops.data?.find(x=>x.id===a?.seller_id);
  if(!a)return <main className="threads site-wrap"><Status loading={stories.isPending} error={stories.error} empty={!stories.isPending}/><Link to="/sellers">All makers</Link></main>;
- return <main className="site-wrap threads"><Link to="/sellers">← All makers</Link><div className="story-layout"><article><Cover url={safeLink(a.photo)}/>
- <small>{a.craft}</small><h1>{a.name}</h1><p style={{whiteSpace:'pre-line'}}>{a.story}</p>
+ return <main className="site-wrap threads"><Link to="/sellers">← All makers</Link><div className="story-layout"><article><Cover url={a.is_demo&&/^\/heritage\/[a-z]+[.]jpg$/.test(a.photo)?a.photo:safeLink(a.photo)}/>
+ {a.is_demo&&<p className="notice">Illustrated demo · Use test contact details only. No real appointment.</p>}<small>{a.craft}</small><h1>{a.name}</h1><p style={{whiteSpace:'pre-line'}}>{a.story}</p>
  {safeLink(a.video)&&<a href={a.video} target="_blank" rel="noreferrer">Watch the maker’s recording ↗</a>}
  {a.learners!==null&&<p>Current learners · {a.learners}</p>}
  {shop&&<Link className="button" to={'/s/'+shop.slug}>Shop from {shop.business_name}</Link>}</article>

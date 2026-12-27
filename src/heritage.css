@@ -93,3 +93,17 @@ body:has(.admin-workspace,.shop-desk) .assistant-button,body:not(:has(.plan-page
  .header nav a.active{text-decoration:none}
  .thread-hero .loom .knot {width:48px;height:48px;font-size:30px}
 }
+
+.image-upload{grid-column:1/-1;display:grid;gap:9px;min-width:0;max-width:100%;font-size:15px}
+.image-upload .image-target{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;background:#f4faf6;border:2px dashed #97b9a7;padding:16px;border-radius:14px;position:relative;text-align:center;color:#405e54}
+.image-upload .dragging{background:#fff6dd;border-color:#b37d25}
+.image-target input.file-picker{position:absolute;inset:0;width:1px!important;height:1px;opacity:0;padding:0!important;pointer-events:none}
+.image-upload .image-target button{display:flex;align-items:center;gap:8px;background:#205749;color:#fff;min-height:44px}
+.image-upload .image-target button:hover{background:#123c32}
+.image-upload .image-preview{display:flex;flex-wrap:wrap;gap:10px}
+.image-preview>div{position:relative}
+.image-preview img{width:138px;height:96px;border-radius:12px;object-fit:cover}
+.image-upload .image-preview button{position:absolute;right:4px;top:4px;border-radius:50%;background:#163d36;color:white;width:36px;height:36px;min-height:36px;padding:6px}
+.image-upload small{letter-spacing:0;text-transform:none;font-weight:400;color:#546b63}
+.image-upload summary{cursor:pointer;font-size:14px}
+.image-upload [role=alert]{color:#963c26}

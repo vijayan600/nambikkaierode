@@ -1,3 +1,4 @@
+import ImageUpload from '../components/ImageUpload';
 import {useState,type FormEvent} from 'react';
 import {useSearchParams,Link} from 'react-router-dom';
 import {useQueryClient} from '@tanstack/react-query';
@@ -28,7 +29,7 @@ export default function Control(){
  function story(a?:Story){return <details key={a?.id||'new'}><summary>{a?a.name+' · '+(a.published?'Published':'Draft'):'+ Add an artisan'}</summary>
  <form onSubmit={async e=>{
  const form=e.currentTarget,f=fields(e),published=f.has('published'),consent=f.has('consent');
- if(published&&!consent){set('Record the maker’s consent before publishing.');return;}
+ if(published&&!consent&&!a?.is_demo){set('Record the maker’s consent before publishing.');return;}
  const ok=await save('artisan_stories',{...Object.fromEntries(f),seller_id:f.get('seller_id')||null,learners:f.get('learners')||null,apprentice:f.has('apprentice'),published,consent},a?.id);
  if(ok&&!a)form.reset();
  }}>
@@ -37,12 +38,12 @@ export default function Control(){
  <label>Visit location<select required name="place_id" defaultValue={a?.place_id}><option value="">Choose place</option>{options}</select></label>
  <label>Published shop<select name="seller_id" defaultValue={a?.seller_id||''}><option value="">No shop linked</option>{shops.data?.map(x=><option key={x.id} value={x.id}>{x.business_name}</option>)}</select></label>
  <label>Story and technique<textarea name="story" required defaultValue={a?.story}/></label>
- <label>Portrait URL<input name="photo" type="url" pattern="https://.+" defaultValue={a?.photo}/></label>
+ <ImageUpload title="Artisan portrait" name="photo" initial={a?.photo}/>
  <label>Recording URL<input name="video" type="url" pattern="https://.+" defaultValue={a?.video}/></label>
  <label>Workshop details (leave empty to close requests)<textarea name="workshop" defaultValue={a?.workshop}/></label>
  <label>Current learners (leave blank if unknown)<input name="learners" type="number" min="0" defaultValue={a?.learners??''}/></label>
  <label><input type="checkbox" name="apprentice" defaultChecked={a?.apprentice}/>Accept apprentices</label>
- <label><input type="checkbox" name="consent" defaultChecked={a?.consent}/>Maker consent recorded for this story and media</label>
+ {a?.is_demo?<p>Illustrated demo. Keep the “Demo · ” name prefix. Add real makers separately.</p>:<label><input type="checkbox" name="consent" defaultChecked={a?.consent}/>Maker consent recorded for this story and media</label>}
  <label><input type="checkbox" name="published" defaultChecked={a?.published}/>Publish publicly</label>
  <button disabled={busy}>Save artisan</button>{a?.published&&<Link to={'/artisans/'+a.id}>View story</Link>}</form></details>}
  return <main className="page threads control"><div className="pass-cover"><small>THADAM · Admin</small><h1>Living heritage</h1></div>
@@ -75,7 +76,7 @@ export default function Control(){
  {tab==='Settings'&&settings&&<form className="request" onSubmit={e=>{const f=fields(e);void save('heritage_settings',{...Object.fromEntries(f),passport_open:f.has('passport_open'),requests_open:f.has('requests_open')},'1')}}>
  <label>Homepage title<input name="headline" defaultValue={settings.headline} required/></label>
  <label>Introduction<textarea name="intro" defaultValue={settings.intro} required/></label>
- <label>Homepage photo (HTTPS)<input name="cover" type="url" pattern="https://.+" defaultValue={settings.cover}/></label>
+ <ImageUpload title="Homepage cover" name="cover" initial={settings.cover}/>
  <label>Badge name<input required name="badge" defaultValue={settings.badge}/></label>
  <label>Stamps to earn badge<input type="number" name="milestone" required min="1" max="100" defaultValue={settings.milestone}/></label>
  <label>Points per future stamp<input type="number" name="points" required min="1" max="1000" defaultValue={settings.points}/></label>
