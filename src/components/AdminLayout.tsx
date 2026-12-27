@@ -4,8 +4,9 @@ import {ClipboardCheck, MapPin, Store, Route, Flag, History, Bell, BookOpen, QrC
 
 const sections = [
   ['accounts','Approvals',ClipboardCheck],
+  ['/admin/heritage','Living heritage',BookOpen],
   ['places','Places',MapPin],
-  ['sellers','Shop reviews',Store],
+  ['sellers','Shops & products',Store],
   ['rates','Travel rates',Route],
   ['reports','Reports',Flag],
   ['history','Edit history',History],

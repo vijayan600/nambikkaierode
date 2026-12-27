@@ -1,0 +1,95 @@
+.site-wrap{width:min(1220px,94%);margin:auto;padding:26px 0 130px}
+.threads{color:#183f37;min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.threads h1,.threads h2,.threads h3{line-height:1.13;margin:0 0 14px}
+.threads h1{font-size:clamp(32px,4vw,56px)}
+.threads h2{margin:32px 0 14px;font-size:clamp(25px,3vw,34px)}
+.threads h3{font-size:24px}
+.threads small{font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#936220}
+.threads :is(button,.button),.detour button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15px;border-radius:24px;padding:10px 18px}
+.thread-hero,.pass-cover{background:#123f36;color:white;overflow:hidden;border-radius:22px}
+.thread-hero{display:grid;grid-template-columns:1.15fr 1fr}
+.thread-hero>div:first-child,.pass-cover{padding:clamp(24px,4vw,56px)}
+.threads :is(.thread-hero,.pass-cover) small{color:#f8cb79}
+.threads :is(.thread-hero,.pass-cover) h1{color:white;margin:15px 0}
+.threads :is(.thread-hero,.pass-cover) p{color:#e7f1e6;max-width:55ch}
+.threads .thread-hero .button{background:#f6cb7d;border:0;color:#143e33;margin-top:8px}
+.loom{position:relative;display:grid;place-items:center;overflow:hidden;min-height:180px;color:#fff6d7;background-color:#ad512f;background-image:repeating-linear-gradient(45deg,transparent 0 16px,#f6c47555 16px 20px,transparent 20px 40px),repeating-linear-gradient(-45deg,#6d351946 0 14px,transparent 14px 32px,#ffd88b47 32px 36px,transparent 36px 40px)}
+.loom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.loom svg{background:#183f37;box-sizing:content-box;padding:20px;border:2px solid #f7cf83;border-radius:50%}
+.thread-actions,.weave{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.thread-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.thread-actions a,.swatch,.threads :is(aside,details,.request,.seal),.badge-track,.detour{background:white;border-radius:16px;border:1px solid #dbe5dd;overflow:hidden;box-shadow:0 4px 16px #123f3606}
+.thread-actions a,.place-chips a,.detour,.thread-row,.badge-track,.claim-row{display:flex;align-items:center;gap:12px}
+.thread-actions a{padding:18px;font-weight:700;font-size:16px}
+.thread-actions svg{flex:none;color:#a24b29}
+.thread-actions a:hover,.place-chips a:hover,a.swatch:hover{border-color:#38755e;background:#eff6ec;text-decoration:none}
+.swatch>div:not(.loom),.threads :is(aside,.request,.seal),.badge-track,.detour{padding:20px}
+.swatch h3{margin-top:8px}
+.swatch p{font-size:15px;color:#546c63;margin:6px 0 12px}
+.swatch ol{padding-left:22px;margin:16px 0}
+.swatch li{padding:4px;font-size:15px}
+.swatch li a,.threads article a:not(.button),.threads aside a:not(.button){text-decoration:underline;text-underline-offset:4px}
+.place-chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.place-chips a{padding:10px 16px;background:white;border:1px solid #dbe5dd;border-radius:30px;font-weight:600;font-size:15px}
+.thread-row,.detour{justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.detour{border-left:4px solid #c8763b;padding:14px;font-size:15px}
+.detour p{font-size:14px;margin:4px 0}
+.detour a{font-weight:700}
+.story-layout{display:grid;grid-template-columns:1.45fr 1fr;align-items:start;gap:32px;margin-top:22px}
+.story-layout .loom{width:100%;min-height:0;aspect-ratio:1.85;border-radius:18px;margin-bottom:22px}
+.story-layout aside,.threads form,.threads label,.threads .seal{display:grid;gap:12px;min-width:0}
+.story-layout aside h2{margin:0}
+.threads :is(input:not([type=checkbox]),select,textarea){width:100%;max-width:100%;min-width:0;padding:12px;border-radius:10px;font-size:16px}
+.threads label{font-weight:600;font-size:15px;gap:5px}
+.threads textarea{min-height:108px}
+.threads .claim-row{display:flex;margin:22px 0;align-items:end;flex-wrap:wrap}
+.claim-row label{flex:1 1 240px}
+.badge-track{flex-wrap:wrap}
+.badge-track progress{accent-color:#267152;flex:1;min-width:90px}
+.threads .seal{border:2px dashed #ba8843;background:#fff8e9;justify-items:center;text-align:center}
+.threads .request{margin:12px 0}
+.threads .pass-cover{padding:24px 28px;margin-bottom:18px}
+.control .pass-cover h1{font-size:32px}
+.control details{margin:10px 0}
+.control summary{cursor:pointer;padding:16px;font-weight:600}
+.control details[open] summary{background:#eaf1e8}
+.control details :is(form,.place-chips){padding:18px}
+.control label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:40px}
+.control input[type=checkbox]{width:19px;height:19px;accent-color:#205747}
+.control .notice[role=status]{position:sticky;top:8px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eaf1e8}
+.control code{word-break:break-all}
+.control .weave button{border-radius:14px;min-height:80px}
+.header nav a.active{color:#20634e;text-decoration:underline;text-decoration-color:#dca951;text-underline-offset:7px}
+@media(max-width:1250px){.header nav{order:3;flex-basis:100%;justify-content:center;gap:18px}}
+@media(max-width:900px){
+.thread-actions,.weave{grid-template-columns:repeat(2,minmax(0,1fr))}
+.story-layout{grid-template-columns:minmax(0,1fr)}
+.header nav,.header nav:has(.owner-entry){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin:0;height:auto;white-space:normal}
+.header nav a{font-size:14px;min-height:42px;justify-content:center;text-align:center}
+}
+@media(max-width:640px){
+.thread-hero,.weave{grid-template-columns:minmax(0,1fr)}
+.thread-hero .loom{min-height:140px;grid-row:1}
+.thread-actions{gap:8px}
+.thread-actions a{padding:12px 10px;gap:6px;font-size:14px}
+.thread-actions svg{width:19px}
+.site-wrap{padding-top:12px}
+.threads .pass-cover{padding:20px}
+.threads .claim-row button{width:100%}
+.threads .thread-hero p,.threads .pass-cover p{font-size:15px}
+.threads .thread-hero h1{margin:8px 0}
+.threads .thread-hero>div:first-child{padding:20px}
+.header nav a{font-size:13px}
+.control .weave{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+.story-layout>* ,.story-layout form>* {min-width:0;max-width:100%}
+.story-layout aside,.story-layout form,.threads label {grid-template-columns:minmax(0,1fr)}
+.story-layout aside a,.story-layout aside button {white-space:normal}
+body:has(.admin-workspace,.shop-desk) .assistant-button,body:not(:has(.plan-page)) .plan-sync-status:not(:has(button)){display:none}
+.loom .knot {display:grid;place-items:center;width:84px;height:84px;font-size:50px;background:#18463c;color:#ffe5a8;transform:rotate(45deg);border:4px double #f9cb7f;box-shadow:0 0 0 9px #822e1e,0 0 0 12px #f2bd73,0 0 0 20px #18463c}
+@media(max-width:900px){
+ .assistant-button{width:46px;min-width:46px;height:46px;padding:0;bottom:16px;right:14px;justify-content:center}
+ .assistant-button span{display:none}
+ .header nav a.active{text-decoration:none}
+ .thread-hero .loom .knot {width:48px;height:48px;font-size:30px}
+}

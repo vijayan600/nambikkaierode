@@ -9,6 +9,7 @@ import './mobile.css';
 import './typography.css';
 import './admin.css';
 import './owner.css';
+import './heritage.css';
 
 const rootElement = document.getElementById('root');
 

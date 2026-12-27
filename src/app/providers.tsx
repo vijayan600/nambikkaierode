@@ -2,7 +2,7 @@ import CustomerLogin from '../components/CustomerLogin';
 import {CustomerAccessContext,type CustomerPurpose} from '../hooks/useCustomerAccess';
 import { addStop } from '../lib/schedule';
 import { validateDraft } from '../lib/trip';
-import { useEffect, useState, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, useRef, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
@@ -27,7 +27,7 @@ export default function Providers({ children }: { children: ReactNode }) {
   const cart = useAccountCart(user?.id ?? null, loading, !!user && approval === 'approved');
   const [notice, setNotice] = useState('');
   const authIdentity=useRef<string|null|undefined>(undefined);
-  useEffect(() => { let live = true; const { data } = supabase.auth.onAuthStateChange((_event, session) => { if (live) { const id=session?.user.id||null;if(authIdentity.current===id)return;authIdentity.current=id;setKind('customer');setRole('customer');setProfileLoading(!!id);setApproval('unavailable'); setUser(session?.user ? { ...session.user } : null); setLoading(false); client.clear(); } }); return () => { live = false; data.subscription.unsubscribe(); }; }, []);
+  useEffect(() => { let live = true; const { data } = supabase.auth.onAuthStateChange((_event, session) => { if (live) { const id=session?.user.id||null;if(authIdentity.current===id)return;const initial=authIdentity.current===undefined;authIdentity.current=id;setKind('customer');setRole('customer');setProfileLoading(!!id);setApproval('unavailable'); setUser(session?.user ? { ...session.user } : null); setLoading(false); if(!initial)client.clear(); } }); return () => { live = false; data.subscription.unsubscribe(); }; }, []);
   useEffect(() => {
     let live = true;
     setRole('customer'); setApproval('unavailable'); setProfileLoading(true);
@@ -78,10 +78,10 @@ export default function Providers({ children }: { children: ReactNode }) {
   },[pendingPlace,user?.id,approval,draftUser,purpose]);
 
   useEffect(() => { const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
-  return <QueryClientProvider client={client}><AuthContext.Provider value={{ user, role, kind, loading: loading || profileLoading, approval, refreshApproval: () => setRefresh(x => x + 1) }}><CustomerAccessContext.Provider value={{open:setPurpose}}><TripContext.Provider value={{ trip, setTrip: value => {if(user&&approval==='approved'&&draftUser===user.id)setTrip(value);}, notice, add: place => {
+  return <QueryClientProvider client={client}><AuthContext.Provider value={{ user, role, kind, loading: loading || profileLoading, approval, refreshApproval: () => setRefresh(x => x + 1) }}><CustomerAccessContext.Provider value={{open:setPurpose}}><TripContext.Provider value={{ ready:!!user&&draftUser===user.id&&approval==="approved",trip, setTrip: value => {if(user&&approval==='approved'&&draftUser===user.id)setTrip(value);}, notice, add: place => {
     if(!user){try{sessionStorage.setItem('thadam-pending-place',JSON.stringify(place));}catch{}setPendingPlace(place);setPurpose('plan');return;}
     if(approval!=='approved'){setNotice('Your owner account is awaiting admin approval.');return;}
     if(draftUser!==user.id){setPendingPlace(place);setNotice('Loading your saved plan.');return;}
     setTrip(current => addStop(current, place)); setNotice(place.name + ' added to your plan');
-  } }}><CartContext.Provider value={cart}><BrowserRouter>{children}{user&&draftMessage&&<div className="plan-sync-status" role="status">{draftMessage}{draftMessage.startsWith('Could not')&&<button onClick={()=>{if(draftUser===user.id)setTrip(t=>({...t}));else setDraftReload(x=>x+1);}}>Retry</button>}</div>}{purpose&&<CustomerLogin purpose={purpose} onClose={()=>{setPurpose(null);setPendingPlace(null);try{sessionStorage.removeItem('thadam-pending-place');}catch{}}} onSuccess={()=>setPurpose(null)}/>}</BrowserRouter></CartContext.Provider></TripContext.Provider></CustomerAccessContext.Provider></AuthContext.Provider></QueryClientProvider>;
+  } }}><CartContext.Provider value={cart}><BrowserRouter><Fragment key={user?.id||'guest'}>{!loading&&children}</Fragment>{user&&draftMessage&&<div className="plan-sync-status" role="status">{draftMessage}{draftMessage.startsWith('Could not')&&<button onClick={()=>{if(draftUser===user.id)setTrip(t=>({...t}));else setDraftReload(x=>x+1);}}>Retry</button>}</div>}{purpose&&<CustomerLogin purpose={purpose} onClose={()=>{setPurpose(null);setPendingPlace(null);try{sessionStorage.removeItem('thadam-pending-place');}catch{}}} onSuccess={()=>setPurpose(null)}/>}</BrowserRouter></CartContext.Provider></TripContext.Provider></CustomerAccessContext.Provider></AuthContext.Provider></QueryClientProvider>;
 }

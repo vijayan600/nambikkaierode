@@ -9,8 +9,9 @@ import {Status} from '../../components/ui';
 
 export function ShopShell({shop,section,children}:{shop:Seller;section:string;children:ReactNode}){
   const base='/s/'+shop.slug+'/manage';
+  const {role}=useAuth();
   const nav=[
-    ['home','Overview',LayoutDashboard,'/seller'],
+    ['home',role==='admin'?'Admin':'Overview',LayoutDashboard,role==='admin'?'/admin?section=sellers':'/seller'],
     ['details','Shop details',Store,base],
     ['products','Products',Package,base+'?tab=products'],
     ['add','Add product',Plus,base+'?tab=add']
