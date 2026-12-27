@@ -1,2 +1,71 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#183f39"/><meta name="description" content="Discover Erode, plan your local journey and explore authentic local products with THADAM."/><link rel="icon" type="image/png" href="/thadam-logo.png?v=1"/><link rel="apple-touch-icon" href="/thadamm.png"/><title>THADAM — Discover Erode</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#183f39"/>
+  <meta name="description" content="Discover Erode, plan your local journey and explore authentic local products with THADAM."/>
+  <link rel="icon" type="image/png" href="/thadam-logo.png?v=1"/>
+  <link rel="apple-touch-icon" href="/thadamm.png"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Noto+Sans+Tamil:wght@400;600&amp;display=swap"/>
+  <title>THADAM — Discover Erode</title>
+  <!-- Run before the hashed entry and CSS, even when neither can load. -->
+  <script>
+    (() => {
+      const key = 'thadam:asset-retry';
+      let recovering = false;
+      let edited = false;
+      document.addEventListener('input', () => { edited = true; }, true);
+
+      function showRetry() {
+        const dialog = document.getElementById('asset-retry');
+        if (!dialog) {
+          document.addEventListener('DOMContentLoaded', showRetry, { once: true });
+          return;
+        }
+        if (!dialog.open) dialog.showModal();
+      }
+
+      function recover() {
+        if (recovering) return;
+        recovering = true;
+        // Avoid automatically discarding input or interrupting a payment.
+        if (!edited && navigator.onLine && !location.pathname.startsWith('/checkout')) {
+          try {
+            const now = Date.now();
+            if (now - Number(sessionStorage.getItem(key)) > 60000) {
+              sessionStorage.setItem(key, String(now));
+              location.reload();
+              return;
+            }
+          } catch { /* Private browsing can block session storage. */ }
+        }
+        showRetry();
+      }
+
+      window.addEventListener('vite:preloadError', event => {
+        const message = String(event.payload?.message || event.payload);
+        if (/dynamically imported module|importing a module script|module script failed|preload CSS|loading chunk|dynamic import|failed to load module/i.test(message)) {
+          event.preventDefault();
+          recover();
+        }
+      });
+      window.addEventListener('error', event => {
+        const el = event.target;
+        if (!(el instanceof HTMLScriptElement || (el instanceof HTMLLinkElement && el.rel === 'stylesheet'))) return;
+        const src = el.src || el.href;
+        if (src && src.startsWith(location.origin + '/assets/')) recover();
+      }, true);
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <dialog id="asset-retry" aria-labelledby="retry-title" style="margin:auto;max-width:min(90vw,420px);padding:24px;border:1px solid #aac4b9;border-radius:18px;color:#183f39;background:white;font:16px/1.5 system-ui">
+    <strong id="retry-title">THADAM couldn’t load this page</strong>
+    <p>Check your connection, then reload to get the latest version. Unsaved edits may be lost.</p>
+    <button type="button" onclick="location.reload()" style="padding:12px 18px;border:0;background:#183f39;color:white;border-radius:12px">Reload page</button>
+  </dialog>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
